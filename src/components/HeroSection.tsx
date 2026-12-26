@@ -1,237 +1,264 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import {
-  ArrowDown,
+  ArrowRight,
   ArrowUpRight,
-  Award,
-  BookOpen,
-  Coffee,
-  Compass,
-  GraduationCap,
-  MapPin,
-  User,
+  Download,
+  Github,
+  Linkedin,
+  Mail,
 } from "lucide-react";
 import {
-  type PortfolioDictionary,
   PROFILE_LINKS,
+  type Locale,
+  type ProjectItem,
 } from "@/content/portfolio-data";
-import { cn } from "@/lib/utils";
+import { PROJECT_META } from "@/content/project-visuals";
+
+const ANCHOR_SLUGS = [
+  "printweb",
+  "transaction-event-processor",
+  "caronaju",
+] as const;
 
 interface HeroSectionProps {
-  dict: PortfolioDictionary["hero"];
+  locale: Locale;
+  projects: ProjectItem[];
+  onOpenProject: (project: ProjectItem) => void;
 }
 
-export function HeroSection({ dict }: HeroSectionProps) {
-  const [cardTab, setCardTab] = useState<"bio" | "blueprint">("bio");
+export function HeroSection({
+  locale,
+  projects,
+  onOpenProject,
+}: HeroSectionProps) {
+  const anchorProjects = ANCHOR_SLUGS.map((slug) =>
+    projects.find((project) => project.slug === slug)
+  ).filter((project): project is ProjectItem => project !== undefined);
+
+  const copy =
+    locale === "pt"
+      ? {
+          eyebrow: "Abraão Paixão · Desenvolvedor Back-end & Full-Stack",
+          line1: "Engenharia Back-end,",
+          line2: "Sistemas Distribuídos",
+          line3: "e Pesquisa Aplicada.",
+          subheadline:
+            "Construo APIs e arquiteturas orientadas a eventos com Java/Spring Boot, Apache Kafka e Redis, além de produtos full-stack em React e Flutter. Em busca de oportunidades Júnior/Pleno (Brasil & Remoto) e autor de artigo aceito na CLIHC-SDC 2026 / SBC.",
+          primaryCta: "Ver Projetos",
+          secondaryCta: "Baixar CV (PDF)",
+          quickContact: "Contato",
+          profileTitle: "Perfil & Foco",
+          profileBadge: "Aracaju/SE · UTC-3",
+          profileBio:
+            "Graduando em Análise e Desenvolvimento de Sistemas na UNINASSAU (2025 – Dez/2026), com inglês técnico para leitura e documentação. Aberto a vagas CLT, PJ ou trabalho remoto em times de engenharia.",
+          anchorLabel: "Cases âncora",
+          anchorCaption: "3 de 6 projetos em destaque",
+          meta: [
+            { label: "Base", value: "Aracaju, SE · UTC-3" },
+            { label: "Formação", value: "ADS · UNINASSAU (2025–2026)" },
+            { label: "Publicação", value: "CLIHC-SDC 2026 / SBC" },
+            { label: "Disponibilidade", value: "Júnior/Pleno · CLT/PJ/Remoto" },
+          ],
+        }
+      : {
+          eyebrow: "Abraão Paixão · Back-end & Full-Stack Developer",
+          line1: "Back-end Engineering,",
+          line2: "Distributed Systems",
+          line3: "& Applied Research.",
+          subheadline:
+            "I build event-driven APIs and architectures with Java/Spring Boot, Apache Kafka, and Redis, alongside full-stack products in React and Flutter. Open to Junior/Mid-level roles (Brazil & Remote) and author of an accepted paper at CLIHC-SDC 2026 / SBC.",
+          primaryCta: "View Projects",
+          secondaryCta: "Download CV (PDF)",
+          quickContact: "Contact",
+          profileTitle: "Profile & Focus",
+          profileBadge: "Aracaju, BR · UTC-3",
+          profileBio:
+            "Undergraduate in Systems Analysis and Development at UNINASSAU (2025 – Dec/2026), with technical reading fluency in English. Open to full-time, contract, or remote engineering opportunities.",
+          anchorLabel: "Anchor cases",
+          anchorCaption: "3 of 6 featured projects",
+          meta: [
+            { label: "Based in", value: "Aracaju, BR · UTC-3" },
+            { label: "Degree", value: "ADS · UNINASSAU (2025–2026)" },
+            { label: "Publication", value: "CLIHC-SDC 2026 / SBC" },
+            { label: "Availability", value: "Junior/Mid · Remote/Brazil" },
+          ],
+        };
 
   return (
     <section
       id="top"
-      className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24"
+      className="relative w-full border-b border-[var(--border)] bg-[var(--bg-canvas)] pt-28 pb-14 sm:pt-36 sm:pb-20"
     >
-      <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-        {/* Warm Status & Location Pills */}
-        <div className="mb-6 flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--sage-border)] bg-[var(--sage-soft)] px-3.5 py-1 text-xs font-medium text-[var(--sage)]">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--sage)] opacity-70" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--sage)]" />
-            </span>
-            {dict.availabilityBadge}
-          </span>
-
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--ink-secondary)]">
-            <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
-            {dict.locationBadge}
-          </span>
-        </div>
-
-        {/* 12-Col Layout: 7 Cols Personal Editorial Intro + 5 Cols Field Notebook Card */}
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-10">
-          {/* Left Column (7 cols) */}
+      <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Immediately visible for optimal LCP */}
           <div className="lg:col-span-7">
-            <p className="text-sm font-medium text-[var(--accent)] sm:text-base">
-              {dict.greeting}
+            <p className="mb-5 font-mono text-[12px] tracking-wider text-[var(--accent)] uppercase">
+              {copy.eyebrow}
             </p>
 
-            <h1 className="mt-3 text-balance text-[2.45rem] leading-[1.07] font-semibold tracking-[-0.035em] text-[var(--ink)] sm:text-[3.35rem] lg:text-[3.7rem]">
-              {dict.headlineStart}{" "}
-              <span className="font-serif-editorial text-[1.12em] font-normal italic text-[var(--accent)]">
-                {dict.headlineItalic}
-              </span>{" "}
-              {dict.headlineEnd}
+            <h1 className="text-[clamp(2.2rem,5vw,4.15rem)] leading-[1.04] font-semibold tracking-[-0.03em] text-[var(--ink)]">
+              <span className="block">{copy.line1}</span>
+              <span className="block">{copy.line2}</span>
+              <span className="font-serif-editorial block text-[1.06em] leading-[1.12] font-normal tracking-[-0.01em] text-[var(--accent)] italic">
+                {copy.line3}
+              </span>
             </h1>
 
-            <p className="mt-6 max-w-[60ch] text-pretty text-base leading-[1.72] text-[var(--ink-secondary)] sm:text-[17px]">
-              {dict.lead}
+            <p className="mt-6 max-w-[60ch] text-base leading-[1.6] text-[var(--ink-secondary)] sm:text-[18px]">
+              {copy.subheadline}
             </p>
 
-            {/* Tactile Human CTAs */}
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            {/* Primary & Secondary CTAs */}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href="#projetos"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--ink)] px-5 text-sm font-medium text-[var(--bg-canvas)] shadow-sm transition-transform duration-200 hover:-translate-y-0.5"
+                className="cta-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-sm)] py-2 pr-5 pl-6 text-[14.5px] font-semibold"
               >
-                <span>{dict.ctaPrimary}</span>
-                <ArrowDown className="h-4 w-4" />
+                <span>{copy.primaryCta}</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="h-4 w-4"
+                />
               </a>
 
+              <a
+                href={PROFILE_LINKS.cvPdf}
+                download
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-input,var(--border-strong))] bg-[var(--surface)] py-2 pr-6 pl-5 text-[14.5px] font-medium text-[var(--ink)] transition-[background-color,border-color,color,transform] duration-180 ease-out hover:bg-[var(--surface-hover)] active:scale-[0.98]"
+              >
+                <Download
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="h-4 w-4 text-[var(--ink-secondary)]"
+                />
+                <span>{copy.secondaryCta}</span>
+              </a>
+            </div>
+
+            {/* Compact quick links for recruiters */}
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
               <a
                 href={PROFILE_LINKS.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--bg-subtle)]"
+                className="inline-flex min-h-[44px] items-center gap-2 text-[13.5px] font-medium text-[var(--ink-secondary)] transition-[color,transform] duration-150 ease-out hover:text-[var(--ink)] active:scale-[0.98]"
               >
-                <span>{dict.ctaSecondary}</span>
-                <ArrowUpRight className="h-4 w-4 text-[var(--accent)]" />
+                <Github
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="h-4 w-4 text-[var(--ink-muted)]"
+                />
+                <span>GitHub</span>
               </a>
 
               <a
-                href="#pesquisa"
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--cobalt-border)] bg-[var(--cobalt-soft)] px-4 text-xs font-medium text-[var(--cobalt)] transition-opacity hover:opacity-90"
+                href={PROFILE_LINKS.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 text-[13.5px] font-medium text-[var(--ink-secondary)] transition-[color,transform] duration-150 ease-out hover:text-[var(--ink)] active:scale-[0.98]"
               >
-                <BookOpen className="h-3.5 w-3.5" />
-                <span>{dict.ctaPaper}</span>
+                <Linkedin
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="h-4 w-4 text-[var(--ink-muted)]"
+                />
+                <span>LinkedIn</span>
+              </a>
+
+              <a
+                href="#contato"
+                className="inline-flex min-h-[44px] items-center gap-2 text-[13.5px] font-medium text-[var(--ink-secondary)] transition-[color,transform] duration-150 ease-out hover:text-[var(--ink)] active:scale-[0.98]"
+              >
+                <Mail
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="h-4 w-4 text-[var(--ink-muted)]"
+                />
+                <span>{copy.quickContact}</span>
               </a>
             </div>
           </div>
 
-          {/* Right Column (5 cols): Personal Field Card ("Caderno Pessoal & Como Projeto") */}
-          <div className="lg:col-span-5">
-            <div className="editorial-card relative overflow-hidden rounded-3xl">
-              {/* Warm Terracotta Top Ribbon */}
-              <div className="h-1.5 w-full bg-gradient-to-r from-[var(--accent)] via-[#E07A5F] to-[var(--cobalt)]" />
-
-              {/* Card Header with Personal Seal & Interactive Tabs */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-muted)] px-5 py-3.5">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] font-serif-editorial text-lg italic text-[var(--accent)]">
-                    AP
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-[var(--ink)]">
-                      Abraão Silva Paixão
-                    </div>
-                    <div className="font-mono text-[10px] text-[var(--ink-muted)]">
-                      10°54&apos;S · 37°04&apos;W · Aracaju
-                    </div>
-                  </div>
-                </div>
-
-                {/* Flip Tabs */}
-                <div className="flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setCardTab("bio")}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-colors",
-                      cardTab === "bio"
-                        ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                        : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                    )}
-                  >
-                    <User className="h-3 w-3" />
-                    <span>{dict.profileCard.tabBio}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCardTab("blueprint")}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-colors",
-                      cardTab === "blueprint"
-                        ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                        : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                    )}
-                  >
-                    <Compass className="h-3 w-3" />
-                    <span>{dict.profileCard.tabBlueprint}</span>
-                  </button>
-                </div>
+          {/* Right Column: Profile & Focus + 3 Anchor Cases */}
+          <aside className="cinema-card overflow-hidden rounded-[var(--radius-lg)] lg:col-span-5">
+            <div className="border-b border-[var(--border)] bg-[var(--surface-muted)] px-5 py-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-[16px] font-semibold tracking-tight text-[var(--ink)]">
+                  {copy.profileTitle}
+                </h2>
+                <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                  {copy.profileBadge}
+                </span>
               </div>
-
-              {cardTab === "bio" ? (
-                <div className="p-5 sm:p-6">
-                  <div className="space-y-3.5">
-                    <div className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5">
-                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
-                      <div>
-                        <div className="font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
-                          {dict.profileCard.basedInLabel}
-                        </div>
-                        <div className="mt-0.5 text-xs font-medium text-[var(--ink)] sm:text-sm">
-                          {dict.profileCard.basedInValue}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5">
-                      <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cobalt)]" />
-                      <div>
-                        <div className="font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
-                          {dict.profileCard.educationLabel}
-                        </div>
-                        <div className="mt-0.5 text-xs font-medium text-[var(--ink)] sm:text-sm">
-                          {dict.profileCard.educationValue}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5">
-                      <Award className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sage)]" />
-                      <div>
-                        <div className="font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
-                          {dict.profileCard.researchLabel}
-                        </div>
-                        <div className="mt-0.5 text-xs font-medium text-[var(--ink)] sm:text-sm">
-                          {dict.profileCard.researchValue}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Personal Author Note */}
-                  <div className="mt-4 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-4">
-                    <div className="flex items-start gap-2.5">
-                      <Coffee className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
-                      <p className="text-xs leading-relaxed text-[var(--ink-secondary)] italic">
-                        &ldquo;{dict.profileCard.currentlyNote}&rdquo;
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-5 sm:p-6">
-                  <div className="font-serif-editorial text-xl italic text-[var(--ink)]">
-                    {dict.profileCard.blueprintTitle}
-                  </div>
-                  <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                    {dict.profileCard.blueprintCaption}
-                  </p>
-
-                  <div className="mt-4 space-y-3">
-                    {dict.profileCard.blueprintStages.map((stage) => (
-                      <div
-                        key={stage.step}
-                        className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-3.5"
-                      >
-                        <div className="font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
-                          {stage.step}
-                        </div>
-                        <div className="mt-0.5 text-xs font-semibold text-[var(--ink)] sm:text-sm">
-                          {stage.title}
-                        </div>
-                        <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                          {stage.detail}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <p className="mt-2.5 text-[13.5px] leading-[1.6] text-[var(--ink-secondary)]">
+                {copy.profileBio}
+              </p>
             </div>
-          </div>
+
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-2.5">
+              <span className="font-mono text-[11px] font-semibold tracking-wider text-[var(--ink)] uppercase">
+                {copy.anchorLabel}
+              </span>
+              <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
+                {copy.anchorCaption}
+              </span>
+            </div>
+
+            <ul className="divide-y divide-[var(--border)]">
+              {anchorProjects.map((project) => {
+                const meta = PROJECT_META[project.slug];
+                return (
+                  <li key={project.slug}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenProject(project)}
+                      className="group flex min-h-[56px] w-full items-center justify-between gap-3 px-5 py-3 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--surface-muted)] active:scale-[0.99]"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="font-mono text-[11.5px] font-semibold text-[var(--accent)] tabular-nums">
+                          {project.id}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[14px] font-semibold text-[var(--ink)]">
+                            {project.title}
+                          </div>
+                          <div className="font-mono text-[11px] text-[var(--ink-muted)]">
+                            {locale === "pt"
+                              ? meta?.keyMetricPt
+                              : meta?.keyMetricEn}
+                          </div>
+                        </div>
+                      </div>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        strokeWidth={1.75}
+                        className="h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-[color,transform] duration-160 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
         </div>
+
+        {/* Bottom metadata rail (no truncate clipping on mobile) */}
+        <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[var(--border)] pt-7 lg:grid-cols-4">
+          {copy.meta.map((item) => (
+            <div key={item.label} className="min-w-0">
+              <dt className="font-mono text-[11px] tracking-wider text-[var(--ink-muted)] uppercase">
+                {item.label}
+              </dt>
+              <dd className="mt-1.5 text-[14px] leading-snug font-medium text-[var(--ink)]">
+                {item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

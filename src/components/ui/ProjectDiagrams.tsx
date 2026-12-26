@@ -1,832 +1,1006 @@
 "use client";
 
-import React from "react";
-import type { ProjectItem } from "@/content/portfolio-data";
+import React, { useId } from "react";
+import type { Locale, ProjectItem } from "@/content/portfolio-data";
+
+export interface ProjectDiagramProps {
+  type: ProjectItem["diagramType"];
+  locale: Locale;
+  variant?: "card" | "modal";
+}
+
+type NodeTone = "neutral" | "accent" | "sage" | "amber" | "elevated";
+type ArrowTone = "muted" | "accent" | "sage" | "amber";
+
+const NODE_STYLES: Record<
+  NodeTone,
+  { fill: string; stroke: string; dot: string; strokeWidth?: number }
+> = {
+  neutral: {
+    fill: "var(--surface)",
+    stroke: "var(--border-strong)",
+    dot: "var(--ink-muted)",
+    strokeWidth: 1,
+  },
+  elevated: {
+    fill: "var(--surface-elevated)",
+    stroke: "var(--border-strong)",
+    dot: "var(--ink-muted)",
+    strokeWidth: 1,
+  },
+  accent: {
+    fill: "var(--accent-soft)",
+    stroke: "var(--accent-border)",
+    dot: "var(--accent)",
+    strokeWidth: 1.25,
+  },
+  sage: {
+    fill: "var(--sage-soft)",
+    stroke: "var(--sage-border)",
+    dot: "var(--sage)",
+    strokeWidth: 1.25,
+  },
+  amber: {
+    fill: "var(--amber-soft)",
+    stroke: "var(--amber-border)",
+    dot: "var(--amber)",
+    strokeWidth: 1.25,
+  },
+};
+
+const ARROW_COLOR: Record<ArrowTone, string> = {
+  muted: "var(--ink-muted)",
+  accent: "var(--accent)",
+  sage: "var(--sage)",
+  amber: "var(--amber)",
+};
+
+const DIAGRAM_A11Y: Record<
+  ProjectItem["diagramType"],
+  Record<Locale, { title: string; desc: string }>
+> = {
+  "p2p-mesh": {
+    pt: {
+      title: "Arquitetura do CaronaJu",
+      desc: "Motorista e caroneiro no app Flutter comunicam-se via JWT e REST com o módulo de vínculo acadêmico e rotas, conectado ao matching de horários, API Node.js e banco MySQL.",
+    },
+    en: {
+      title: "CaronaJu Architecture",
+      desc: "Driver and rider in the Flutter app communicate over JWT and REST with the verified routes module, linked to schedule matching, the Node.js API, and MySQL.",
+    },
+  },
+  "kafka-cqrs": {
+    pt: {
+      title: "Arquitetura CQRS e Kafka do Transaction Event Processor",
+      desc: "A API de comando publica eventos no Apache Kafka com 6 partições, consumidos de forma idempotente para gravar no PostgreSQL (escrita) e projetar no Redis (leitura), servindo a API de leitura abaixo de 1ms.",
+    },
+    en: {
+      title: "Transaction Event Processor CQRS and Kafka Architecture",
+      desc: "The Command API publishes events to Apache Kafka with 6 partitions, consumed idempotently to persist in PostgreSQL (write) and project into Redis (read) for the sub-millisecond Query API.",
+    },
+  },
+  "doc-pipeline": {
+    pt: {
+      title: "Pipeline editorial do PrintWeb",
+      desc: "Notas em Markdown seguem via REST com rate limiting Bucket4j para o back-end Spring Boot com IA, que gera HTML editorial com preview e exportação para PDF.",
+    },
+    en: {
+      title: "PrintWeb Editorial Pipeline",
+      desc: "Markdown notes flow over REST with Bucket4j rate limiting to the Spring Boot and AI back-end, producing editorial HTML with live preview and PDF export.",
+    },
+  },
+  "inclusive-engine": {
+    pt: {
+      title: "Arquitetura do IncluEdu Engine",
+      desc: "O plano educacional individualizado (PEI/PDI) é enviado via REST ao motor Spring Boot com IA, persistindo o histórico no PostgreSQL e gerando atividades adaptadas.",
+    },
+    en: {
+      title: "IncluEdu Engine Architecture",
+      desc: "The individualized education plan (IEP profile) is sent via REST to the Spring Boot and AI engine, persisting audit history in PostgreSQL and generating adapted worksheets.",
+    },
+  },
+  "oci-biometrics": {
+    pt: {
+      title: "Arquitetura de Validação Biométrica na OCI ARM64",
+      desc: "Requisições do cliente passam por HTTPS e WAF na Cloudflare até a API FastAPI na OCI ARM64, executando modelos ONNX (MiniFASNet e SFace) para emitir um token seguro sem reter fotos.",
+    },
+    en: {
+      title: "Biometric Validation Architecture on OCI ARM64",
+      desc: "Client requests traverse HTTPS and Cloudflare WAF to FastAPI on OCI ARM64, running ONNX models (MiniFASNet and SFace) to issue a signed token with zero stored photos.",
+    },
+  },
+  "mobile-sync": {
+    pt: {
+      title: "Arquitetura do NeuroFlow",
+      desc: "O aplicativo Flutter autentica via JWT e REST na API Node.js/Express, que acessa o banco MySQL através do Sequelize ORM e migrations versionadas.",
+    },
+    en: {
+      title: "NeuroFlow Architecture",
+      desc: "The Flutter app authenticates over JWT and REST with the Node.js/Express API, which accesses MySQL through Sequelize ORM and versioned migrations.",
+    },
+  },
+};
+
+function DiagramDefs({ prefix }: { prefix: string }) {
+  const tones: ArrowTone[] = ["muted", "accent", "sage", "amber"];
+  return (
+    <defs>
+      {tones.map((tone) => (
+        <marker
+          key={tone}
+          id={`${prefix}-arrow-${tone}`}
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 1 1.6 L 8.6 5 L 1 8.4 z" fill={ARROW_COLOR[tone]} />
+        </marker>
+      ))}
+    </defs>
+  );
+}
+
+interface DiagramNodeProps {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rx?: number;
+  tone?: NodeTone;
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  dot?: "accent" | "sage" | "amber";
+  align?: "center" | "left";
+  children?: React.ReactNode;
+}
+
+function DiagramNode({
+  x,
+  y,
+  width,
+  height,
+  rx = 10,
+  tone = "neutral",
+  eyebrow,
+  title,
+  subtitle,
+  dot,
+  align = "center",
+  children,
+}: DiagramNodeProps) {
+  const style = NODE_STYLES[tone];
+  const centerX = width / 2;
+
+  const hasCustomChildren = Boolean(children);
+  const textX = align === "left" ? (dot ? 24 : 12) : centerX;
+  const anchor = align === "left" ? "start" : "middle";
+
+  // Compute balanced vertical baselines when not rendering custom children
+  let eyebrowY = 18;
+  let titleY = height / 2 + 4;
+  let subtitleY = height / 2 + 17;
+
+  if (eyebrow && subtitle) {
+    eyebrowY = height * 0.27;
+    titleY = height * 0.56;
+    subtitleY = height * 0.81;
+  } else if (eyebrow && !subtitle) {
+    eyebrowY = height * 0.35;
+    titleY = height * 0.68;
+  } else if (!eyebrow && subtitle) {
+    titleY = height * 0.43;
+    subtitleY = height * 0.72;
+  }
+
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      <rect
+        width={width}
+        height={height}
+        rx={rx}
+        fill={style.fill}
+        stroke={style.stroke}
+        strokeWidth={style.strokeWidth}
+      />
+      {dot && !hasCustomChildren && (
+        <circle
+          cx={13}
+          cy={subtitle ? titleY - 3.5 : height / 2}
+          r={3.5}
+          fill={ARROW_COLOR[dot]}
+        />
+      )}
+      {hasCustomChildren ? (
+        children
+      ) : (
+        <>
+          {eyebrow && (
+            <text
+              x={textX}
+              y={eyebrowY}
+              textAnchor={anchor}
+              fill="var(--ink-secondary)"
+              fontSize="10"
+              fontWeight="600"
+              letterSpacing="0.03em"
+              fontFamily="var(--font-geist-mono)"
+            >
+              {eyebrow}
+            </text>
+          )}
+          <text
+            x={textX}
+            y={titleY}
+            textAnchor={anchor}
+            fill="var(--ink)"
+            fontSize="11.5"
+            fontWeight="600"
+            fontFamily="var(--font-geist-sans)"
+          >
+            {title}
+          </text>
+          {subtitle && (
+            <text
+              x={textX}
+              y={subtitleY}
+              textAnchor={anchor}
+              fill="var(--ink-secondary)"
+              fontSize="10"
+              fontFamily="var(--font-geist-mono)"
+            >
+              {subtitle}
+            </text>
+          )}
+        </>
+      )}
+    </g>
+  );
+}
+
+interface ArrowLineProps {
+  prefix: string;
+  tone?: ArrowTone;
+  x1?: number;
+  y1?: number;
+  x2?: number;
+  y2?: number;
+  d?: string;
+  dashed?: boolean;
+  withHead?: boolean;
+  withStartHead?: boolean;
+  label?: string;
+  labelX?: number;
+  labelY?: number;
+  labelWidth?: number;
+}
+
+function ArrowLine({
+  prefix,
+  tone = "muted",
+  x1,
+  y1,
+  x2,
+  y2,
+  d,
+  dashed = false,
+  withHead = true,
+  withStartHead = false,
+  label,
+  labelX,
+  labelY,
+  labelWidth,
+}: ArrowLineProps) {
+  const stroke = ARROW_COLOR[tone];
+  const markerEnd = withHead ? `url(#${prefix}-arrow-${tone})` : undefined;
+  const markerStart = withStartHead
+    ? `url(#${prefix}-arrow-${tone})`
+    : undefined;
+  const dashArray = dashed ? "4 3" : undefined;
+
+  const computedLabelX =
+    labelX ??
+    (x1 !== undefined && x2 !== undefined ? (x1 + x2) / 2 : 0);
+  const computedLabelY =
+    labelY ??
+    (y1 !== undefined && y2 !== undefined ? (y1 + y2) / 2 - 14 : 0);
+  const computedLabelWidth =
+    labelWidth ?? (label ? Math.max(44, label.length * 6.4 + 14) : 0);
+
+  return (
+    <g>
+      {d ? (
+        <path
+          d={d}
+          fill="none"
+          stroke={stroke}
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={dashArray}
+          markerEnd={markerEnd}
+          markerStart={markerStart}
+        />
+      ) : (
+        <line
+          x1={x1}
+          y1={y1}
+          x2={x2}
+          y2={y2}
+          stroke={stroke}
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeDasharray={dashArray}
+          markerEnd={markerEnd}
+          markerStart={markerStart}
+        />
+      )}
+      {label && (
+        <g transform={`translate(${computedLabelX}, ${computedLabelY})`}>
+          <rect
+            x={-computedLabelWidth / 2}
+            y={-10}
+            width={computedLabelWidth}
+            height={20}
+            rx={6}
+            fill="var(--surface-elevated)"
+            stroke="var(--border-strong)"
+            strokeWidth="1"
+          />
+          <text
+            x={0}
+            y={3.5}
+            textAnchor="middle"
+            fill="var(--ink-secondary)"
+            fontSize="10"
+            fontWeight="500"
+            fontFamily="var(--font-geist-mono)"
+          >
+            {label}
+          </text>
+        </g>
+      )}
+    </g>
+  );
+}
+
+function DiagramBadge({
+  x,
+  y,
+  width,
+  text,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  text: string;
+}) {
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      <rect
+        x={0}
+        y={0}
+        width={width}
+        height={24}
+        rx={6}
+        fill="var(--surface-elevated)"
+        stroke="var(--border-strong)"
+        strokeDasharray="3 2"
+      />
+      <text
+        x={width / 2}
+        y={15.5}
+        textAnchor="middle"
+        fill="var(--ink-secondary)"
+        fontSize="10"
+        fontWeight="600"
+        fontFamily="var(--font-geist-mono)"
+      >
+        {text}
+      </text>
+    </g>
+  );
+}
 
 export function ProjectDiagram({
   type,
-}: {
-  type: ProjectItem["diagramType"];
-}) {
-  switch (type) {
-    case "p2p-mesh":
-      return (
-        <svg
-          viewBox="0 0 420 104"
-          className="h-24 w-full select-none"
-          role="img"
-          aria-label="Esquema P2P CaronaJu"
-        >
-          <path
-            d="M 102 30 C 132 30, 134 52, 154 52"
-            fill="none"
-            stroke="var(--cobalt)"
-            strokeWidth="1.5"
+  locale,
+  variant = "card",
+}: ProjectDiagramProps) {
+  const rawId = useId();
+  const idPrefix = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
+  const titleId = `${idPrefix}-title`;
+  const descId = `${idPrefix}-desc`;
+  const a11y = DIAGRAM_A11Y[type][locale];
+  const isPt = locale === "pt";
+
+  const sizeClass =
+    variant === "modal" ? "h-44 sm:h-56 w-full" : "h-32 sm:h-36 w-full";
+
+  return (
+    <svg
+      viewBox="0 0 560 156"
+      preserveAspectRatio="xMidYMid meet"
+      className={sizeClass}
+      role="img"
+      aria-labelledby={`${titleId} ${descId}`}
+    >
+      <title id={titleId}>{a11y.title}</title>
+      <desc id={descId}>{a11y.desc}</desc>
+      <DiagramDefs prefix={idPrefix} />
+
+      {type === "p2p-mesh" && (
+        <>
+          {/* Merge curves from Driver & Rider into JWT/REST */}
+          <ArrowLine
+            prefix={idPrefix}
+            tone="accent"
+            d="M 106 36 C 122 36, 120 62, 134 62"
+            withHead={false}
           />
-          <path
-            d="M 102 74 C 132 74, 134 52, 154 52"
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="1.5"
+          <ArrowLine
+            prefix={idPrefix}
+            tone="sage"
+            d="M 106 88 C 122 88, 120 62, 134 62"
+            withHead={false}
           />
-          <line
-            x1="274"
-            y1="52"
-            x2="310"
-            y2="52"
-            stroke="var(--cobalt)"
-            strokeWidth="1.5"
-            strokeDasharray="4 3"
+          <ArrowLine
+            prefix={idPrefix}
+            tone="accent"
+            x1={134}
+            y1={62}
+            x2={204}
+            y2={62}
+            label="JWT/REST"
+            labelX={168}
+            labelY={40}
+            labelWidth={62}
+          />
+          {/* Core flow */}
+          <ArrowLine
+            prefix={idPrefix}
+            tone="accent"
+            x1={328}
+            y1={62}
+            x2={358}
+            y2={62}
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="muted"
+            x1={460}
+            y1={62}
+            x2={484}
+            y2={62}
+          />
+          {/* Schedule Matching link */}
+          <ArrowLine
+            prefix={idPrefix}
+            tone="sage"
+            d="M 266 94 L 266 112"
+            dashed
+            withHead
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="sage"
+            d="M 358 128 L 409 128 L 409 94"
+            dashed
+            withHead
           />
 
-          <g transform="translate(14, 15)">
-            <rect
-              width="88"
-              height="30"
-              rx="8"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <circle cx="14" cy="15" r="3.5" fill="var(--cobalt)" />
-            <text
-              x="24"
-              y="18"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontFamily="var(--font-geist-mono)"
-            >
-              Motorista
-            </text>
-          </g>
+          <DiagramNode
+            x={10}
+            y={15}
+            width={96}
+            height={42}
+            rx={9}
+            dot="accent"
+            align="left"
+            title={isPt ? "Motorista" : "Driver"}
+          />
+          <DiagramNode
+            x={10}
+            y={67}
+            width={96}
+            height={42}
+            rx={9}
+            dot="sage"
+            align="left"
+            title={isPt ? "Caroneiro" : "Rider"}
+          />
 
-          <g transform="translate(14, 59)">
-            <rect
-              width="88"
-              height="30"
-              rx="8"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <circle cx="14" cy="15" r="3.5" fill="var(--accent)" />
-            <text
-              x="24"
-              y="18"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontFamily="var(--font-geist-mono)"
-            >
-              Caroneiro
-            </text>
-          </g>
+          <DiagramNode
+            x={204}
+            y={30}
+            width={124}
+            height={64}
+            tone="accent"
+            eyebrow={isPt ? "AUTENTICAÇÃO" : "IDENTITY"}
+            title={isPt ? "Vínculo & Rotas" : "Verified Routes"}
+            subtitle={isPt ? "Campus & E-mail" : "Campus & Email"}
+          />
 
-          <g transform="translate(154, 29)">
-            <rect
-              width="120"
-              height="46"
-              rx="10"
-              fill="var(--cobalt-soft)"
-              stroke="var(--cobalt-border)"
-              strokeWidth="1.2"
-            />
+          <DiagramNode
+            x={204}
+            y={112}
+            width={154}
+            height={32}
+            rx={8}
+            tone="sage"
+            title={isPt ? "Matching Horários" : "Schedule Matching"}
+          />
+
+          <DiagramNode
+            x={358}
+            y={30}
+            width={102}
+            height={64}
+            title="API Node.js"
+            subtitle="Express · REST"
+          />
+
+          <DiagramNode
+            x={484}
+            y={30}
+            width={66}
+            height={64}
+            tone="elevated"
+            title="MySQL"
+            subtitle={isPt ? "Rotas" : "Routes"}
+          />
+        </>
+      )}
+
+      {type === "kafka-cqrs" && (
+        <>
+          <ArrowLine
+            prefix={idPrefix}
+            tone="accent"
+            x1={92}
+            y1={78}
+            x2={114}
+            y2={78}
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="accent"
+            x1={218}
+            y1={78}
+            x2={240}
+            y2={78}
+          />
+          {/* CQRS Split: Write (PostgreSQL) & Read Projection (Redis) */}
+          <ArrowLine
+            prefix={idPrefix}
+            tone="muted"
+            d="M 326 68 C 338 68, 336 42, 350 42"
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="sage"
+            d="M 326 88 C 338 88, 336 114, 350 114"
+          />
+          {/* Read Side to Query API */}
+          <ArrowLine
+            prefix={idPrefix}
+            tone="sage"
+            x1={444}
+            y1={114}
+            x2={466}
+            y2={114}
+          />
+
+          <DiagramNode
+            x={8}
+            y={46}
+            width={84}
+            height={64}
+            eyebrow="SPRING"
+            title={isPt ? "API Comando" : "Command API"}
+            subtitle="POST /tx"
+          />
+
+          <DiagramNode
+            x={114}
+            y={36}
+            width={104}
+            height={84}
+            tone="accent"
+            title="Kafka"
+          >
             <text
-              x="60"
-              y="19"
+              x={52}
+              y={20}
               textAnchor="middle"
-              fill="var(--cobalt)"
-              fontSize="8.5"
+              fill="var(--ink)"
+              fontSize="11.5"
               fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              VÍNCULO + ROTAS
-            </text>
-            <text
-              x="60"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
               fontFamily="var(--font-geist-sans)"
             >
-              Campus &amp; Horário
+              Kafka
             </text>
-          </g>
-
-          <g transform="translate(310, 29)">
-            <rect
-              width="96"
-              height="46"
-              rx="10"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
             <text
-              x="48"
-              y="19"
+              x={52}
+              y={34}
               textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
+              fill="var(--ink-secondary)"
+              fontSize="10"
               fontFamily="var(--font-geist-mono)"
             >
-              CLIHC 2026
+              {isPt ? "6 part." : "6 part."}
             </text>
-            <text
-              x="48"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="600"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Artigo SBC
-            </text>
-          </g>
-        </svg>
-      );
-
-    case "kafka-cqrs":
-      return (
-        <svg
-          viewBox="0 0 420 104"
-          className="h-24 w-full select-none"
-          role="img"
-          aria-label="Esquema Kafka e CQRS"
-        >
-          <line
-            x1="96"
-            y1="52"
-            x2="144"
-            y2="52"
-            stroke="var(--accent)"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M 264 38 C 290 38, 294 26, 316 26"
-            fill="none"
-            stroke="var(--sage)"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M 264 66 C 290 66, 294 78, 316 78"
-            fill="none"
-            stroke="var(--border-strong)"
-            strokeWidth="1.5"
-          />
-
-          <g transform="translate(12, 31)">
-            <rect
-              width="84"
-              height="42"
-              rx="9"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <text
-              x="42"
-              y="18"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              SPRING API
-            </text>
-            <text
-              x="42"
-              y="32"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              Comando
-            </text>
-          </g>
-
-          <g transform="translate(144, 20)">
-            <rect
-              width="120"
-              height="64"
-              rx="10"
-              fill="var(--accent-soft)"
-              stroke="var(--accent-border)"
-              strokeWidth="1.2"
-            />
-            <text
-              x="60"
-              y="16"
-              textAnchor="middle"
-              fill="var(--accent)"
-              fontSize="8"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              KAFKA · 6 PARTIÇÕES
-            </text>
-            {[0, 1, 2, 3, 4, 5].map((p) => (
+            {[0, 1, 2, 3, 4, 5].map((idx) => (
               <rect
-                key={p}
-                x={15 + p * 15.5}
-                y={24}
-                width="11"
-                height="28"
-                rx="3"
-                fill={p % 2 === 0 ? "var(--accent)" : "var(--surface)"}
-                fillOpacity={p % 2 === 0 ? "0.75" : "1"}
+                key={idx}
+                x={12 + idx * 14}
+                y={44}
+                width={10}
+                height={26}
+                rx={3}
+                fill={idx % 2 === 0 ? "var(--accent)" : "var(--surface)"}
+                fillOpacity={idx % 2 === 0 ? 0.72 : 1}
                 stroke="var(--accent-border)"
+                strokeWidth="1"
               />
             ))}
-          </g>
+          </DiagramNode>
 
-          <g transform="translate(316, 9)">
-            <rect
-              width="92"
-              height="34"
-              rx="8"
-              fill="var(--sage-soft)"
-              stroke="var(--sage-border)"
-            />
-            <text
-              x="46"
-              y="14"
-              textAnchor="middle"
-              fill="var(--sage)"
-              fontSize="8"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              REDIS CACHE
-            </text>
-            <text
-              x="46"
-              y="26"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9"
-              fontFamily="var(--font-geist-mono)"
-            >
-              Saldo &lt; 1ms
-            </text>
-          </g>
-
-          <g transform="translate(316, 61)">
-            <rect
-              width="92"
-              height="34"
-              rx="8"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <text
-              x="46"
-              y="14"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              POSTGRESQL
-            </text>
-            <text
-              x="46"
-              y="26"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9"
-              fontFamily="var(--font-geist-mono)"
-            >
-              Livro Razão
-            </text>
-          </g>
-        </svg>
-      );
-
-    case "doc-pipeline":
-      return (
-        <svg
-          viewBox="0 0 420 104"
-          className="h-24 w-full select-none"
-          role="img"
-          aria-label="Esquema PrintWeb"
-        >
-          <line
-            x1="106"
-            y1="52"
-            x2="150"
-            y2="52"
-            stroke="var(--border-strong)"
-            strokeWidth="1.5"
-          />
-          <line
-            x1="270"
-            y1="52"
-            x2="314"
-            y2="52"
-            stroke="var(--sage)"
-            strokeWidth="1.5"
+          <DiagramNode
+            x={240}
+            y={46}
+            width={86}
+            height={64}
+            title="Consumer"
+            subtitle="Idempot."
           />
 
-          <g transform="translate(14, 29)">
-            <rect
-              width="92"
-              height="46"
-              rx="9"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <text
-              x="46"
-              y="19"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              RASCUNHO
-            </text>
-            <text
-              x="46"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="500"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Notas de Estudo
-            </text>
-          </g>
-
-          <g transform="translate(150, 25)">
-            <rect
-              width="120"
-              height="54"
-              rx="10"
-              fill="var(--sage-soft)"
-              stroke="var(--sage-border)"
-            />
-            <text
-              x="60"
-              y="19"
-              textAnchor="middle"
-              fill="var(--sage)"
-              fontSize="8"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              SPRING + REACT
-            </text>
-            <text
-              x="60"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="600"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Design Editorial
-            </text>
-            <text
-              x="60"
-              y="46"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              Bucket4j + IA
-            </text>
-          </g>
-
-          <g transform="translate(314, 29)">
-            <rect
-              width="92"
-              height="46"
-              rx="9"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <text
-              x="46"
-              y="19"
-              textAnchor="middle"
-              fill="var(--sage)"
-              fontSize="8"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              PRINTWEB.ME
-            </text>
-            <text
-              x="46"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="600"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Apostila PDF
-            </text>
-          </g>
-        </svg>
-      );
-
-    case "inclusive-engine":
-      return (
-        <svg
-          viewBox="0 0 420 104"
-          className="h-24 w-full select-none"
-          role="img"
-          aria-label="Esquema IncluEdu Engine"
-        >
-          <line
-            x1="106"
-            y1="52"
-            x2="148"
-            y2="52"
-            stroke="var(--border-strong)"
-            strokeWidth="1.5"
-          />
-          <line
-            x1="272"
-            y1="52"
-            x2="314"
-            y2="52"
-            stroke="var(--amber)"
-            strokeWidth="1.5"
+          <DiagramNode
+            x={350}
+            y={18}
+            width={94}
+            height={48}
+            rx={9}
+            title="PostgreSQL"
+            subtitle={isPt ? "Escrita" : "Write"}
           />
 
-          <g transform="translate(14, 29)">
-            <rect
-              width="92"
-              height="46"
-              rx="9"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <text
-              x="46"
-              y="19"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              PLANO PEI / PDI
-            </text>
-            <text
-              x="46"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="500"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Perfil do Aluno
-            </text>
-          </g>
-
-          <g transform="translate(148, 25)">
-            <rect
-              width="124"
-              height="54"
-              rx="10"
-              fill="var(--amber-soft)"
-              stroke="var(--amber-border)"
-            />
-            <text
-              x="62"
-              y="19"
-              textAnchor="middle"
-              fill="var(--amber)"
-              fontSize="8"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              INCLUEDU ENGINE
-            </text>
-            <text
-              x="62"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="600"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Adaptação + IA
-            </text>
-            <text
-              x="62"
-              y="46"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              Spring + Postgres
-            </text>
-          </g>
-
-          <g transform="translate(314, 29)">
-            <rect
-              width="92"
-              height="46"
-              rx="9"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <text
-              x="46"
-              y="19"
-              textAnchor="middle"
-              fill="var(--amber)"
-              fontSize="8"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              SALA DE AULA
-            </text>
-            <text
-              x="46"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="600"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Guia Inclusivo
-            </text>
-          </g>
-        </svg>
-      );
-
-    case "oci-biometrics":
-      return (
-        <svg
-          viewBox="0 0 420 104"
-          className="h-24 w-full select-none"
-          role="img"
-          aria-label="Esquema Biometria OCI ARM64"
-        >
-          <line
-            x1="102"
-            y1="52"
-            x2="142"
-            y2="52"
-            stroke="var(--accent)"
-            strokeWidth="1.5"
-          />
-          <line
-            x1="278"
-            y1="52"
-            x2="316"
-            y2="52"
-            stroke="var(--sage)"
-            strokeWidth="1.5"
+          <DiagramBadge
+            x={466}
+            y={30}
+            width={86}
+            text="Write ≠ Read"
           />
 
-          <g transform="translate(12, 29)">
-            <rect
-              width="90"
-              height="46"
-              rx="9"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <text
-              x="45"
-              y="19"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              CLOUDFLARE
-            </text>
-            <text
-              x="45"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="500"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Zero-Trust WAF
-            </text>
-          </g>
-
-          <g transform="translate(142, 24)">
-            <rect
-              width="136"
-              height="56"
-              rx="10"
-              fill="var(--accent-soft)"
-              stroke="var(--accent-border)"
-            />
-            <text
-              x="68"
-              y="18"
-              textAnchor="middle"
-              fill="var(--accent)"
-              fontSize="8"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              OCI ARM64 · ONNX PURO
-            </text>
-            <text
-              x="68"
-              y="33"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              YuNet → MiniFASNet
-            </text>
-            <text
-              x="68"
-              y="46"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              SFace 128D · 864 MB
-            </text>
-          </g>
-
-          <g transform="translate(316, 29)">
-            <rect
-              width="92"
-              height="46"
-              rx="9"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <text
-              x="46"
-              y="19"
-              textAnchor="middle"
-              fill="var(--sage)"
-              fontSize="8"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              PROVA DE VIDA
-            </text>
-            <text
-              x="46"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="600"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Token Seguro
-            </text>
-          </g>
-        </svg>
-      );
-
-    case "mobile-sync":
-      return (
-        <svg
-          viewBox="0 0 420 104"
-          className="h-24 w-full select-none"
-          role="img"
-          aria-label="Esquema NeuroFlow Mobile e API"
-        >
-          <line
-            x1="104"
-            y1="52"
-            x2="150"
-            y2="52"
-            stroke="var(--sage)"
-            strokeWidth="1.5"
-          />
-          <line
-            x1="270"
-            y1="52"
-            x2="316"
-            y2="52"
-            stroke="var(--border-strong)"
-            strokeWidth="1.5"
+          <DiagramNode
+            x={350}
+            y={90}
+            width={94}
+            height={48}
+            rx={9}
+            tone="sage"
+            title="Redis"
+            subtitle={isPt ? "Proj. Leitura" : "Read Proj."}
           />
 
-          <g transform="translate(14, 29)">
-            <rect
-              width="90"
-              height="46"
-              rx="9"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <text
-              x="45"
-              y="19"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              APP FLUTTER
-            </text>
-            <text
-              x="45"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="500"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Rotina Calma
-            </text>
-          </g>
+          <DiagramNode
+            x={466}
+            y={82}
+            width={86}
+            height={64}
+            tone="sage"
+            title={isPt ? "API Leitura" : "Query API"}
+            subtitle="< 1ms GET"
+          />
+        </>
+      )}
 
-          <g transform="translate(150, 25)">
-            <rect
-              width="120"
-              height="54"
-              rx="10"
-              fill="var(--sage-soft)"
-              stroke="var(--sage-border)"
-            />
-            <text
-              x="60"
-              y="19"
-              textAnchor="middle"
-              fill="var(--sage)"
-              fontSize="8"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              NODE.JS + EXPRESS
-            </text>
-            <text
-              x="60"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="600"
-              fontFamily="var(--font-geist-mono)"
-            >
-              JWT + Bcrypt 10r
-            </text>
-            <text
-              x="60"
-              y="46"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              API Desacoplada
-            </text>
-          </g>
+      {type === "doc-pipeline" && (
+        <>
+          <ArrowLine
+            prefix={idPrefix}
+            tone="sage"
+            x1={116}
+            y1={84}
+            x2={224}
+            y2={84}
+            label="REST + Bucket4j"
+            labelX={170}
+            labelY={58}
+            labelWidth={102}
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="sage"
+            x1={336}
+            y1={84}
+            x2={358}
+            y2={84}
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="muted"
+            x1={454}
+            y1={84}
+            x2={474}
+            y2={84}
+          />
 
-          <g transform="translate(316, 29)">
-            <rect
-              width="90"
-              height="46"
-              rx="9"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-            />
-            <text
-              x="45"
-              y="19"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="8"
-              fontFamily="var(--font-geist-mono)"
-            >
-              MYSQL + ORM
-            </text>
-            <text
-              x="45"
-              y="34"
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontSize="9.5"
-              fontWeight="600"
-              fontFamily="var(--font-geist-sans)"
-            >
-              Migrations
-            </text>
-          </g>
-        </svg>
-      );
-  }
+          <DiagramNode
+            x={8}
+            y={52}
+            width={108}
+            height={64}
+            title={isPt ? "Notas Markdown" : "Raw Notes"}
+            subtitle={isPt ? "Rascunho" : "Markdown"}
+          />
+
+          <DiagramNode
+            x={224}
+            y={46}
+            width={112}
+            height={76}
+            tone="sage"
+            eyebrow={isPt ? "MOTOR IA" : "AI ENGINE"}
+            title={isPt ? "Spring Boot + IA" : "Spring Boot + AI"}
+            subtitle="LLM · Rate Limit"
+          />
+
+          <DiagramNode
+            x={358}
+            y={52}
+            width={96}
+            height={64}
+            title={isPt ? "HTML Editorial" : "Editorial HTML"}
+            subtitle={isPt ? "Preview React" : "Live Preview"}
+          />
+
+          <DiagramNode
+            x={474}
+            y={52}
+            width={78}
+            height={64}
+            tone="sage"
+            title="PDF Export"
+            subtitle="printweb.me"
+          />
+        </>
+      )}
+
+      {type === "inclusive-engine" && (
+        <>
+          <ArrowLine
+            prefix={idPrefix}
+            tone="amber"
+            x1={120}
+            y1={78}
+            x2={192}
+            y2={78}
+            label="REST"
+            labelX={156}
+            labelY={56}
+            labelWidth={46}
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="muted"
+            d="M 326 66 C 350 66, 354 42, 378 42"
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="amber"
+            d="M 326 90 C 350 90, 354 114, 378 114"
+          />
+
+          <DiagramNode
+            x={10}
+            y={46}
+            width={110}
+            height={64}
+            title={isPt ? "Plano PEI/PDI" : "IEP Profile"}
+            subtitle={isPt ? "Perfil do Aluno" : "Student Plan"}
+          />
+
+          <DiagramNode
+            x={192}
+            y={42}
+            width={134}
+            height={72}
+            tone="amber"
+            eyebrow="INCLUEDU ENGINE"
+            title={isPt ? "Spring Boot + IA" : "Spring Boot + AI"}
+            subtitle={isPt ? "Adaptação · Regras" : "Rules · Adaptation"}
+          />
+
+          <DiagramNode
+            x={378}
+            y={16}
+            width={170}
+            height={52}
+            rx={9}
+            title="PostgreSQL"
+            subtitle={isPt ? "Histórico & Auditoria" : "Audit & History"}
+          />
+
+          <DiagramNode
+            x={378}
+            y={88}
+            width={170}
+            height={52}
+            rx={9}
+            tone="amber"
+            title={isPt ? "Atividade Adapt." : "Adapted Sheet"}
+            subtitle={isPt ? "Material Acessível" : "Accessible Material"}
+          />
+        </>
+      )}
+
+      {type === "oci-biometrics" && (
+        <>
+          <ArrowLine
+            prefix={idPrefix}
+            tone="accent"
+            x1={64}
+            y1={78}
+            x2={140}
+            y2={78}
+            label="HTTPS/WAF"
+            labelX={102}
+            labelY={54}
+            labelWidth={70}
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="accent"
+            x1={218}
+            y1={78}
+            x2={236}
+            y2={78}
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="accent"
+            x1={322}
+            y1={78}
+            x2={340}
+            y2={78}
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="sage"
+            x1={454}
+            y1={78}
+            x2={472}
+            y2={78}
+          />
+
+          <DiagramNode
+            x={8}
+            y={48}
+            width={56}
+            height={60}
+            title="Client"
+            subtitle="App"
+          />
+
+          <DiagramNode
+            x={140}
+            y={48}
+            width={78}
+            height={60}
+            title="Cloudflare"
+            subtitle="Zero-Trust"
+          />
+
+          <DiagramNode
+            x={236}
+            y={44}
+            width={86}
+            height={68}
+            tone="accent"
+            eyebrow="OCI ARM64"
+            title="FastAPI"
+            subtitle="864 MB"
+          />
+
+          <DiagramNode
+            x={340}
+            y={42}
+            width={114}
+            height={72}
+            tone="accent"
+            eyebrow="ONNX RUNTIME"
+            title="MiniFASNet"
+            subtitle="+ SFace 128D"
+          />
+
+          <DiagramNode
+            x={472}
+            y={46}
+            width={80}
+            height={64}
+            tone="sage"
+            eyebrow={isPt ? "LGPD" : "PRIVACY"}
+            title="Token"
+            subtitle={isPt ? "0 foto" : "0 photo"}
+          />
+        </>
+      )}
+
+      {type === "mobile-sync" && (
+        <>
+          <ArrowLine
+            prefix={idPrefix}
+            tone="sage"
+            x1={110}
+            y1={78}
+            x2={192}
+            y2={78}
+            label="JWT/REST"
+            labelX={151}
+            labelY={54}
+            labelWidth={64}
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="sage"
+            x1={322}
+            y1={78}
+            x2={346}
+            y2={78}
+          />
+          <ArrowLine
+            prefix={idPrefix}
+            tone="muted"
+            x1={450}
+            y1={78}
+            x2={474}
+            y2={78}
+          />
+
+          <DiagramNode
+            x={10}
+            y={46}
+            width={100}
+            height={64}
+            title={isPt ? "App Flutter" : "Flutter App"}
+            subtitle={isPt ? "Rotina Calma" : "Calm Routine"}
+          />
+
+          <DiagramNode
+            x={192}
+            y={42}
+            width={130}
+            height={72}
+            tone="sage"
+            eyebrow="API REST"
+            title="Node.js / Express"
+            subtitle="Bcrypt 10r"
+          />
+
+          <DiagramNode
+            x={346}
+            y={46}
+            width={104}
+            height={64}
+            title="Sequelize ORM"
+            subtitle="Migrations"
+          />
+
+          <DiagramNode
+            x={474}
+            y={46}
+            width={76}
+            height={64}
+            tone="elevated"
+            title="MySQL"
+            subtitle={isPt ? "Dados" : "Storage"}
+          />
+        </>
+      )}
+    </svg>
+  );
 }

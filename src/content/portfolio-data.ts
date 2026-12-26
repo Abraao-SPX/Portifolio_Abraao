@@ -17,6 +17,11 @@ export interface ProjectItem {
   humanStory: string;
   engineeringSolution: string;
   impactResult: string;
+  adr: {
+    decision: string;
+    alternative: string;
+    tradeoff: string;
+  };
   architectureSteps: string[];
   highlights: { label: string; value: string }[];
   stack: string[];
@@ -209,9 +214,9 @@ export const PROFILE_LINKS = {
   email: "abraao.aspx@hotmail.com",
   github: "https://github.com/Abraao-SPX",
   linkedin: "https://linkedin.com/in/abraaospx",
-  lattes: "https://lattes.cnpq.br/",
+  cvPdf: "/Curriculo_Abraao_Silva_Paixao.pdf",
   printweb: "https://printweb.me",
-  sbcPortal: "https://sol.sbc.org.br/",
+  sbcPortal: "https://sol.sbc.org.br/index.php/clihc_estendido/issue/archive",
 };
 
 export const portfolioContent: Record<Locale, PortfolioDictionary> = {
@@ -235,7 +240,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       lead: "Trabalho na interseção entre arquitetura distribuída (Java, Spring Boot, Apache Kafka, Redis e nuvem ARM na OCI) e produtos completos que resolvem problemas concretos — de mobilidade universitária publicada pela SBC a ferramentas de educação inclusiva e validação biométrica.",
       ctaPrimary: "Conhecer meus projetos",
       ctaSecondary: "GitHub (@Abraao-SPX)",
-      ctaPaper: "Artigo CLIHC 2026 / SBC",
+      ctaPaper: "Artigo CLIHC-SDC 2026",
       profileCard: {
         tabBio: "Caderno Pessoal",
         tabBlueprint: "Como Projeto",
@@ -245,7 +250,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
         educationLabel: "Formação",
         educationValue: "Análise e Desenvolvimento de Sistemas (UNINASSAU)",
         researchLabel: "Publicação Científica",
-        researchValue: "Autor publicado na CLIHC 2026 / SBC",
+        researchValue: "Artigo aceito na CLIHC-SDC 2026 (SBC)",
         currentlyNote:
           "Movido por arquitetura limpa, ADRs escritos antes do código, café forte e o desafio de tornar sistemas complexos simples e confiáveis para quem usa.",
         blueprintTitle: "Do problema humano ao serviço em produção",
@@ -273,12 +278,12 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       },
     },
     aboutStrip: {
-      eyebrow: "01 · Minha História & Abordagem",
+      eyebrow: "Minha História & Abordagem",
       quoteStart: "Boa engenharia não serve para impressionar diagramas — serve para que o sistema",
       quoteHighlight: "continue sereno, rápido e seguro",
       quoteEnd: "quando alguém realmente precisa dele.",
       paragraphs: [
-        "Sou graduando em Análise e Desenvolvimento de Sistemas pela UNINASSAU e pesquisador publicado pela Sociedade Brasileira de Computação (SBC). Minha casa natural é o back-end e a arquitetura distribuída, mas gosto de acompanhar o produto inteiro: do banco de dados e mensageria até a tela React ou Flutter na mão do usuário.",
+        "Sou graduando em Análise e Desenvolvimento de Sistemas pela UNINASSAU e autor de artigo aceito na CLIHC-SDC 2026 (Sociedade Brasileira de Computação — SBC). Minha casa natural é o back-end e a arquitetura distribuída, mas gosto de acompanhar o produto inteiro: do banco de dados e mensageria até a tela React ou Flutter na mão do usuário.",
         "Nos últimos anos, percebi que meus melhores projetos nascem quando rigor técnico encontra impacto humano direto — como validar identidade facial sem exigir celulares caros, organizar rotinas para mentes neurodivergentes ou transformar notas de estudo em apostilas prontas para impressão.",
       ],
       pillars: [
@@ -298,12 +303,12 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           number: "III",
           title: "Ciência & Evidência",
           description:
-            "Decisões documentadas em ADRs, segurança por padrão e pesquisa revisada por pares publicada na CLIHC 2026 / SBC.",
+            "Decisões documentadas em ADRs, segurança por padrão e pesquisa revisada por pares aceita na CLIHC-SDC 2026 / SBC.",
         },
       ],
     },
     projectsSection: {
-      eyebrow: "02 · Projetos Selecionados & Estudos de Caso",
+      eyebrow: "Projetos Selecionados & Estudos de Caso",
       titleStart: "Seis sistemas reais, contados pelo",
       titleItalic: "porquê e pelo como.",
       subtitle:
@@ -328,10 +333,10 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
         filteringBy: "Destacando projetos construídos com",
       },
       githubShelf: {
-        eyebrow: "Caderno Aberto no GitHub · +29 Repositórios",
+        eyebrow: "Caderno Aberto no GitHub · 29+ Repositórios",
         title: "Outros experimentos, APIs e estudos que mantenho em código aberto",
         description:
-          "Além dos seis projetos principais, mantenho mais de vinte repositórios públicos explorando segurança, mensageria, agentes de IA e arquitetura limpa.",
+          "Além dos seis projetos principais, mantenho 29+ repositórios públicos explorando segurança, mensageria, agentes de IA e arquitetura limpa.",
         cta: "Ver todos no GitHub",
         items: [
           {
@@ -353,36 +358,39 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       },
     },
     researchSection: {
-      eyebrow: "03 · Pesquisa Científica & Vida Acadêmica",
+      eyebrow: "Pesquisa Científica & Vida Acadêmica",
       titleStart: "Onde a engenharia de software encontra a",
       titleItalic: "investigação científica.",
       subtitle:
         "Acredito na ponte entre universidade e indústria: testar hipóteses com sistemas de verdade, medir o impacto nas pessoas e compartilhar os achados com a comunidade.",
       paper: {
-        stamp: "Artigo Publicado · CLIHC 2026 / SBC",
-        venue: "Conferência Latino-Americana de Interação Humano-Computador (CLIHC 2026)",
+        stamp: "Artigo Aceito · CLIHC-SDC 2026",
+        venue:
+          "CLIHC - SDC 2026 (XII Latin American Conference on Human-Computer Interaction — Student Design Competition) · Aracaju, SE · 06–08/05/2026",
         publisher: "Sociedade Brasileira de Computação (SBC)",
         title:
-          "CaronaJu: Plataforma P2P de Mobilidade Sustentável e Colaborativa para Estudantes Universitários",
-        authors: "Abraão Silva Paixão e colaboradores · UNINASSAU",
+          "CaronaJu: Plataforma P2P de Mobilidade Sustentável para Estudantes de Aracaju",
+        authors:
+          "Gabriel David Vacirca, Paulo Rafael, Abraão Silva Paixão, Carol Zambanini, Pedro Henrique · UNINASSAU",
         story:
-          "Nascido da realidade cotidiana de deslocamento estudantil em Aracaju, o CaronaJu investiga como criar confiança real entre universitários para compartilhar caronas. O artigo apresenta a modelagem da plataforma, a verificação de vínculo institucional e a avaliação com estudantes reais.",
+          "Nascido da realidade cotidiana de deslocamento estudantil em Aracaju, o CaronaJu investiga como criar confiança real entre universitários para compartilhar caronas. O artigo foi aceito na trilha Student Design Competition (SDC) da CLIHC 2026, com versão camera-ready e apresentação já enviadas; os anais estendidos estão em publicação na SOL SBC.",
         takeawaysTitle: "Principais contribuições do estudo",
         takeaways: [
           "Arquitetura peer-to-peer com verificação de vínculo acadêmico para elevar a segurança percebida.",
           "Pareamento inteligente de trajetos compatibilizando grades de horário e campi universitários.",
-          "Validação empírica de usabilidade, confiança e incentivo à mobilidade sustentável publicada pela SBC.",
+          "Validação empírica de usabilidade, confiança e mobilidade sustentável aceita na trilha SDC da CLIHC 2026.",
         ],
         copyBibtex: "Copiar citação BibTeX",
         copiedBibtex: "Citação BibTeX copiada!",
-        openSbc: "Portal de Publicações SBC",
-        bibtex: `@inproceedings{paixao2026caronaju,
-  author    = {Paix{\\~a}o, Abra{\\~a}o Silva and collaborators},
-  title     = {CaronaJu: Plataforma P2P de Mobilidade Sustent{\\'a}vel para Estudantes Universit{\\'a}rios},
-  booktitle = {Anais da Confer{\\^e}ncia Latino-Americana de Intera{\\c{c}}{\\~a}o Humano-Computador (CLIHC 2026)},
+        openSbc: "Anais Estendidos na SOL SBC",
+        bibtex: `@inproceedings{vacirca2026caronaju,
+  author    = {Vacirca, Gabriel David and Rafael, Paulo and Paix{\\~a}o, Abra{\\~a}o Silva and Zambanini, Carol and Henrique, Pedro},
+  title     = {CaronaJu: Plataforma P2P de Mobilidade Sustent{\\'a}vel para Estudantes de Aracaju},
+  booktitle = {Anais Estendidos da XII Confer{\\^e}ncia Latino-Americana de Intera{\\c{c}}{\\~a}o Humano-Computador (CLIHC-SDC 2026)},
   year      = {2026},
+  address   = {Aracaju, SE, Brazil},
   publisher = {Sociedade Brasileira de Computa{\\c{c}}{\\~a}o (SBC)},
-  url       = {https://abraao-dev.tech/#pesquisa}
+  url       = {https://sol.sbc.org.br/index.php/clihc_estendido/issue/archive}
 }`,
       },
       researchFocusTitle: "Linhas & Interesses de Pesquisa",
@@ -412,14 +420,14 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       journeyTitle: "Caminhada Acadêmica",
       journey: [
         {
-          period: "2026",
-          role: "Autor Publicado — CLIHC 2026",
+          period: "Mai/2026",
+          role: "Artigo Aceito — CLIHC-SDC 2026",
           place: "Sociedade Brasileira de Computação (SBC)",
-          tag: "Artigo Científico",
-          note: "Publicação e apresentação da pesquisa sobre mobilidade universitária sustentável (CaronaJu).",
+          tag: "Artigo Aceito",
+          note: "Aceito na trilha Student Design Competition (camera-ready e apresentação enviados; anais estendidos em publicação na SOL SBC).",
         },
         {
-          period: "Graduação",
+          period: "2025 – Dez/2026",
           role: "Análise e Desenvolvimento de Sistemas",
           place: "UNINASSAU · Aracaju",
           tag: "Ensino Superior",
@@ -428,11 +436,11 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       ],
     },
     craftSection: {
-      eyebrow: "04 · Oficina Técnica & Infraestrutura",
+      eyebrow: "Oficina Técnica & Infraestrutura",
       titleStart: "As ferramentas com que trabalho",
       titleItalic: "todos os dias.",
       subtitle:
-        "Em vez de barras de porcentagem arbitrárias, agrupei minha stack pelo papel que cada tecnologia cumpre na arquitetura — clique em qualquer item para ver em quais projetos ela aparece.",
+        "Agrupei minha stack pelo papel que cada tecnologia cumpre na arquitetura — clique em qualquer item para ver em quais projetos ela aparece.",
       interactiveHint: "Dica: clique em uma tecnologia para destacar os projetos onde ela foi usada",
       groups: [
         {
@@ -564,7 +572,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       ],
     },
     contactSection: {
-      eyebrow: "05 · Vamos Conversar?",
+      eyebrow: "Vamos Conversar",
       titleStart: "Tem um desafio de engenharia, vaga ou",
       titleItalic: "ideia de pesquisa?",
       subtitle:
@@ -585,17 +593,17 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
     footer: {
       signature: "Desenhado e programado por Abraão Paixão.",
       location: "Feito em Aracaju, Sergipe · Hospedado em abraao-dev.tech",
-      colophon: "Tipografia Instrument Serif, Geist Sans & Geist Mono sobre papel #FAF7F2.",
+      colophon: "Instrument Serif, Geist Sans & Geist Mono · Dark Cinema & Editorial Light.",
     },
     projects: [
       {
         id: "01",
         slug: "caronaju",
         title: "CaronaJu",
-        tagline: "Mobilidade solidária entre universitários · Artigo publicado na CLIHC 2026 (SBC)",
+        tagline: "Mobilidade solidária entre universitários · Artigo aceito na CLIHC-SDC 2026 (SBC)",
         category: "research",
         tone: "cobalt",
-        badge: "Pesquisa Publicada · SBC",
+        badge: "Artigo Aceito · SBC",
         year: "2026",
         featuredSpan: "col-7",
         humanStory:
@@ -603,7 +611,15 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
         engineeringSolution:
           "Construí uma plataforma P2P mobile e API REST com validação institucional universitária, pareamento inteligente de rotas por campus/horário e sistema de reputação mútua entre colegas.",
         impactResult:
-          "O projeto evoluiu para pesquisa científica completa, foi apresentado na CLIHC 2026 e publicado oficialmente nos anais da Sociedade Brasileira de Computação (SBC).",
+          "O projeto evoluiu para pesquisa científica aceita na trilha Student Design Competition (SDC) da CLIHC 2026, com versão camera-ready e apresentação enviadas para os anais estendidos da SOL SBC.",
+        adr: {
+          decision:
+            "Exigir validação de vínculo institucional universitário no fluxo de cadastro e parear trajetos por campus e grade de horário.",
+          alternative:
+            "Permitir cadastro aberto com qualquer e-mail pessoal ou depender apenas de grupos manuais de mensagens.",
+          tradeoff:
+            "Aumenta a fricção inicial no onboarding e restringe o alcance a estudantes verificados, mas eleva a confiança mútua entre quem compartilha o carro.",
+        },
         architectureSteps: [
           "App Mobile (Flutter)",
           "Vínculo Acadêmico Verificado",
@@ -612,14 +628,13 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           "Estudo Empírico SBC",
         ],
         highlights: [
-          { label: "Reconhecimento", value: "CLIHC 2026 / SBC" },
+          { label: "Reconhecimento", value: "CLIHC-SDC 2026" },
           { label: "Modelo", value: "P2P Universitário" },
           { label: "Cidade-piloto", value: "Aracaju, SE" },
         ],
-        stack: ["Flutter & Dart", "Node.js & Express", "PostgreSQL & MySQL", "TypeScript & React"],
+        stack: ["Flutter", "Node.js", "MySQL", "TypeScript"],
         links: {
-          paper: "https://sol.sbc.org.br/",
-          repo: "https://github.com/Abraao-SPX",
+          paper: "https://sol.sbc.org.br/index.php/clihc_estendido/issue/archive",
         },
         diagramType: "p2p-mesh",
       },
@@ -639,6 +654,14 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           "Apliquei o padrão CQRS em Java com Spring Boot: cada transação entra em um tópico Apache Kafka com 6 partições, é processada de forma idempotente em background, salva no PostgreSQL e projetada no Redis.",
         impactResult:
           "Escritas pesadas absorvidas sem gargalo pelos consumidores Kafka e consultas de saldo respondidas em frações de milissegundo direto da memória no Redis.",
+        adr: {
+          decision:
+            "Separar escrita e leitura com CQRS, Apache Kafka particionado (6 partições), PostgreSQL como ledger transacional e projeção no Redis.",
+          alternative:
+            "Processar débitos, créditos e consultas de saldo de forma síncrona sobre a mesma tabela relacional.",
+          tradeoff:
+            "Adiciona consistência eventual entre a escrita e o saldo projetado, além de exigir consumidores idempotentes e operação de broker, em troca de desacoplamento e escalabilidade horizontal.",
+        },
         architectureSteps: [
           "API de Comando (Spring)",
           "Apache Kafka (6 Partições)",
@@ -651,7 +674,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           { label: "Paralelismo", value: "6 Partições Kafka" },
           { label: "Consulta", value: "Sub-ms via Redis" },
         ],
-        stack: ["Java & Spring Boot", "Apache Kafka", "Redis", "PostgreSQL & MySQL", "Cloudflare & Docker"],
+        stack: ["Java", "Spring Boot", "Apache Kafka", "Redis", "PostgreSQL", "Docker"],
         links: {
           repo: "https://github.com/Abraao-SPX/Transaction-Event-Processor",
         },
@@ -672,7 +695,15 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
         engineeringSolution:
           "Criei uma aplicação web em TypeScript e React conectada a um back-end Java/Spring Boot com controle de vazão (Bucket4j) e IA calibrada para compilar anotações diretamente nos componentes editoriais do app.",
         impactResult:
-          "Produto real em produção em `printweb.me`, gerando guias de estudo limpos, organizados e prontos para exportação em PDF em poucos segundos.",
+          "Produto real em produção em printweb.me, gerando guias de estudo limpos, organizados e prontos para exportação em PDF em poucos segundos.",
+        adr: {
+          decision:
+            "Compilar as anotações em um conjunto fechado de componentes HTML/CSS editoriais no navegador, com rate limiting via Bucket4j no Spring Boot.",
+          alternative:
+            "Deixar o modelo de IA gerar HTML/CSS livre ou renderizar PDFs no servidor com Chromium headless a cada requisição.",
+          tradeoff:
+            "Restringe a liberdade visual ao catálogo de blocos suportados, mas mantém a diagramação previsível na impressão, protege a API contra abuso e reduz custo de servidor.",
+        },
         architectureSteps: [
           "Anotações de Estudo",
           "API Spring Boot + Bucket4j",
@@ -685,13 +716,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           { label: "Proteção", value: "Rate-Limit Bucket4j" },
           { label: "Saída", value: "Guia Editorial PDF" },
         ],
-        stack: [
-          "TypeScript & React",
-          "Java & Spring Boot",
-          "Spring AI & LLMs",
-          "PostgreSQL & MySQL",
-          "Cloudflare & Docker",
-        ],
+        stack: ["TypeScript", "React", "Java", "Spring Boot", "Spring AI", "PostgreSQL", "Docker"],
         links: {
           demo: "https://printweb.me",
           repo: "https://github.com/Abraao-SPX/PrintWeb",
@@ -714,6 +739,14 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           "Desenvolvi um motor open-source com back-end em Spring Boot e PostgreSQL para organizar planos educacionais individualizados (PEI/PDI) e apoiar a adaptação estruturada de atividades com IA.",
         impactResult:
           "Histórico pedagógico centralizado e auditável, devolvendo tempo aos educadores para focarem no acompanhamento humano de cada estudante.",
+        adr: {
+          decision:
+            "Modelar os planos educacionais individualizados (PEI/PDI) como histórico estruturado no PostgreSQL e usar IA apenas como apoio à adaptação de atividades.",
+          alternative:
+            "Armazenar documentos livres em PDF ou delegar integralmente a redação pedagógica para um gerador automático sem estrutura de domínio.",
+          tradeoff:
+            "Exige formulários e modelagem de domínio mais rígidos para o professor preencher inicialmente, mas garante rastreabilidade, revisão humana e reaproveitamento do histórico.",
+        },
         architectureSteps: [
           "Plano Individual (PEI)",
           "API de Domínio (Spring)",
@@ -726,16 +759,8 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           { label: "Propósito", value: "Inclusão Escolar" },
           { label: "Base", value: "Spring + PostgreSQL" },
         ],
-        stack: [
-          "Java & Spring Boot",
-          "Spring AI & LLMs",
-          "PostgreSQL & MySQL",
-          "TypeScript & React",
-          "Cloudflare & Docker",
-        ],
-        links: {
-          repo: "https://github.com/Abraao-SPX",
-        },
+        stack: ["Java", "Spring Boot", "Spring AI", "PostgreSQL", "React", "Docker"],
+        links: {},
         diagramType: "inclusive-engine",
       },
       {
@@ -754,6 +779,14 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           "Construí um microsserviço em Python e FastAPI rodando modelos ONNX puros (YuNet + MiniFASNetV2 + SFace 128D) em servidor Linux ARM64 na OCI, protegido de ponta a ponta pela Cloudflare.",
         impactResult:
           "Container enxuto de apenas 864 MB (sem peso de TensorFlow), bloqueio de fraude de tela com prova de vida ativa e respeito total à LGPD sem reter rostos brutos.",
+        adr: {
+          decision:
+            "Executar o pipeline facial (YuNet, MiniFASNetV2 e SFace 128D) com ONNX Runtime em CPU ARM64 na OCI, sem persistir imagens brutas.",
+          alternative:
+            "Empacotar stacks pesadas com TensorFlow/PyTorch ou terceirizar a validação biométrica para uma API proprietária cobrada por requisição.",
+          tradeoff:
+            "Exige gestão própria de container, ajuste de runtime e borda Cloudflare, mas elimina dependência de GPU, mantém a imagem em 864 MB e preserva privacidade alinhada à LGPD.",
+        },
         architectureSteps: [
           "Borda Cloudflare WAF",
           "FastAPI em VPS OCI ARM64",
@@ -766,7 +799,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           { label: "Imagem Docker", value: "Enxuta (864 MB)" },
           { label: "Privacidade", value: "Zero Foto Retida" },
         ],
-        stack: ["Python (FastAPI & ONNX)", "Oracle Cloud (OCI ARM64)", "Cloudflare & Docker"],
+        stack: ["Python", "FastAPI", "ONNX", "OCI ARM64", "Cloudflare", "Docker"],
         links: {
           repo: "https://github.com/Abraao-SPX/Reconhecimeto_Facil",
         },
@@ -788,6 +821,14 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           "Projetei o ecossistema completo: aplicativo Flutter calmo e fluido no celular conversando com uma API REST em Node.js, Express e MySQL protegida com JWT rotativo e bcrypt.",
         impactResult:
           "MVP completo entregue com arquitetura cliente/servidor desacoplada, queries otimizadas via migrations versionadas e experiência acolhedora no mobile.",
+        adr: {
+          decision:
+            "Manter cliente Flutter e API Node.js/Express em repositórios separados com schema MySQL versionado via migrations do Sequelize.",
+          alternative:
+            "Usar um monólito acoplado ou um BaaS pronto com modelo de dados flexível sem migrations explícitas.",
+          tradeoff:
+            "Adiciona coordenação de contratos e deploys entre dois repositórios, mas garante evolução controlada do schema relacional e autonomia entre app mobile e back-end.",
+        },
         architectureSteps: [
           "App Mobile em Flutter",
           "Autenticação JWT Segura",
@@ -797,10 +838,10 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
         ],
         highlights: [
           { label: "Experiência", value: "Design Calmo" },
-          { label: "Segurança", value: "JWT + Bcrypt 10r" },
+          { label: "Migrations", value: "Versionadas" },
           { label: "Arquitetura", value: "2 Repos Desacoplados" },
         ],
-        stack: ["Flutter & Dart", "Node.js & Express", "PostgreSQL & MySQL", "Cloudflare & Docker"],
+        stack: ["Flutter", "Node.js", "Express", "MySQL", "Docker"],
         links: {
           repo: "https://github.com/Abraao-SPX/NeuroFlow",
           secondaryRepo: {
@@ -833,7 +874,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       lead: "I work where distributed engineering (Java, Spring Boot, Apache Kafka, Redis, and ARM64 cloud on OCI) meets thoughtful full-stack products — from university ride-sharing published by SBC to inclusive education tools and anti-spoofing biometrics.",
       ctaPrimary: "Explore my projects",
       ctaSecondary: "GitHub (@Abraao-SPX)",
-      ctaPaper: "CLIHC 2026 / SBC Paper",
+      ctaPaper: "CLIHC-SDC 2026 Paper",
       profileCard: {
         tabBio: "Personal Note",
         tabBlueprint: "How I Build",
@@ -843,7 +884,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
         educationLabel: "Academic Path",
         educationValue: "Systems Analysis and Development (UNINASSAU)",
         researchLabel: "Scientific Output",
-        researchValue: "Published Author at CLIHC 2026 / SBC",
+        researchValue: "Accepted Paper · CLIHC-SDC 2026 (SBC)",
         currentlyNote:
           "Driven by clean architecture, writing ADRs before code, strong coffee, and making complex distributed machinery feel calm and effortless to the end user.",
         blueprintTitle: "From human context to production service",
@@ -871,12 +912,12 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       },
     },
     aboutStrip: {
-      eyebrow: "01 · Story & Philosophy",
+      eyebrow: "Story & Philosophy",
       quoteStart: "Good architecture isn't built to look impressive on slides — it exists so a system stays",
       quoteHighlight: "calm, fast, and trustworthy",
       quoteEnd: "when someone genuinely relies on it.",
       paragraphs: [
-        "I'm finishing my degree in Systems Analysis and Development at UNINASSAU and am a published researcher with the Brazilian Computer Society (SBC). Back-end and distributed systems are where I feel most at home, yet I love owning the whole journey from database schema and Kafka topics up to a clean React or Flutter interface.",
+        "I'm finishing my degree in Systems Analysis and Development at UNINASSAU and have an accepted paper at CLIHC-SDC 2026 (Brazilian Computer Society — SBC). Back-end and distributed systems are where I feel most at home, yet I love owning the whole journey from database schema and Kafka topics up to a clean React or Flutter interface.",
         "My favorite projects sit where rigorous software engineering meets tangible human value — verifying facial identity without costly GPUs, helping neurodivergent users keep calm routines, or turning study notes into printable handouts.",
       ],
       pillars: [
@@ -896,12 +937,12 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           number: "III",
           title: "Research & Evidence",
           description:
-            "Documented architectural decisions (ADRs), security by design, and peer-reviewed work published at CLIHC 2026 / SBC.",
+            "Documented architectural decisions (ADRs), security by design, and peer-reviewed work accepted at CLIHC-SDC 2026 / SBC.",
         },
       ],
     },
     projectsSection: {
-      eyebrow: "02 · Selected Work & Case Studies",
+      eyebrow: "Selected Work & Case Studies",
       titleStart: "Six real systems, told through",
       titleItalic: "why they exist and how they work.",
       subtitle:
@@ -929,7 +970,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
         eyebrow: "Open Notebook on GitHub · 29+ Repositories",
         title: "More open-source APIs, experiments, and architecture labs",
         description:
-          "Beyond the six featured case studies, I maintain over twenty public repositories exploring Spring Security, caching, AI agents, and clean architecture.",
+          "Beyond the six featured case studies, I maintain 29+ public repositories exploring Spring Security, caching, AI agents, and clean architecture.",
         cta: "Browse all on GitHub",
         items: [
           {
@@ -951,36 +992,39 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       },
     },
     researchSection: {
-      eyebrow: "03 · Academic Research & Publications",
+      eyebrow: "Academic Research & Publications",
       titleStart: "Where software engineering meets",
       titleItalic: "scientific inquiry.",
       subtitle:
         "I believe in bridging academia and industry: testing ideas through working software, measuring real human impact, and publishing open findings.",
       paper: {
-        stamp: "Published Paper · CLIHC 2026 / SBC",
-        venue: "Latin American Conference on Human-Computer Interaction (CLIHC 2026)",
+        stamp: "Accepted Paper · CLIHC-SDC 2026",
+        venue:
+          "CLIHC - SDC 2026 (XII Latin American Conference on Human-Computer Interaction — Student Design Competition) · Aracaju, SE · May 6–8, 2026",
         publisher: "Brazilian Computer Society (SBC)",
         title:
-          "CaronaJu: Peer-to-Peer Sustainable and Collaborative Mobility Platform for University Students",
-        authors: "Abraão Silva Paixão et al. · UNINASSAU",
+          "CaronaJu: Plataforma P2P de Mobilidade Sustentável para Estudantes de Aracaju",
+        authors:
+          "Gabriel David Vacirca, Paulo Rafael, Abraão Silva Paixão, Carol Zambanini, Pedro Henrique · UNINASSAU",
         story:
-          "Born out of everyday student commuting challenges in Aracaju, CaronaJu explores how institutional verification and schedule-aware route matching build genuine peer trust for shared university rides.",
+          "Born out of everyday student commuting challenges in Aracaju, CaronaJu explores how institutional verification and schedule-aware route matching build genuine peer trust for shared university rides. The paper was accepted in the Student Design Competition (SDC) track at CLIHC 2026, with camera-ready and presentation submitted; the extended proceedings are pending publication on SOL SBC.",
         takeawaysTitle: "Key contributions of the paper",
         takeaways: [
           "Peer-to-peer architecture backed by academic affiliation verification to foster safety and trust.",
           "Campus and schedule-aware route matching tailored to university routines.",
-          "Empirical evaluation of usability, trust, and sustainable commuting published by SBC.",
+          "Empirical evaluation of usability, trust, and sustainable commuting accepted in the CLIHC 2026 SDC track.",
         ],
         copyBibtex: "Copy BibTeX citation",
         copiedBibtex: "BibTeX copied!",
-        openSbc: "SBC Digital Library",
-        bibtex: `@inproceedings{paixao2026caronaju,
-  author    = {Paix{\\~a}o, Abra{\\~a}o Silva and collaborators},
-  title     = {CaronaJu: Plataforma P2P de Mobilidade Sustent{\\'a}vel para Estudantes Universit{\\'a}rios},
-  booktitle = {Proceedings of the Latin American Conference on Human-Computer Interaction (CLIHC 2026)},
+        openSbc: "SOL SBC Extended Proceedings",
+        bibtex: `@inproceedings{vacirca2026caronaju,
+  author    = {Vacirca, Gabriel David and Rafael, Paulo and Paix{\\~a}o, Abra{\\~a}o Silva and Zambanini, Carol and Henrique, Pedro},
+  title     = {CaronaJu: Plataforma P2P de Mobilidade Sustent{\\'a}vel para Estudantes de Aracaju},
+  booktitle = {Anais Estendidos da XII Confer{\\^e}ncia Latino-Americana de Intera{\\c{c}}{\\~a}o Humano-Computador (CLIHC-SDC 2026)},
   year      = {2026},
+  address   = {Aracaju, SE, Brazil},
   publisher = {Sociedade Brasileira de Computa{\\c{c}}{\\~a}o (SBC)},
-  url       = {https://abraao-dev.tech/#pesquisa}
+  url       = {https://sol.sbc.org.br/index.php/clihc_estendido/issue/archive}
 }`,
       },
       researchFocusTitle: "Research Lines & Interests",
@@ -1010,14 +1054,14 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       journeyTitle: "Academic Journey",
       journey: [
         {
-          period: "2026",
-          role: "Published Author — CLIHC 2026",
+          period: "May 2026",
+          role: "Accepted Paper — CLIHC-SDC 2026",
           place: "Brazilian Computer Society (SBC)",
-          tag: "Peer-Reviewed Paper",
-          note: "Presented and published the CaronaJu university mobility study.",
+          tag: "Accepted Paper",
+          note: "Accepted in the Student Design Competition track (camera-ready and presentation submitted; extended proceedings pending on SOL SBC).",
         },
         {
-          period: "Undergraduate",
+          period: "2025 – Dec 2026",
           role: "Systems Analysis and Development",
           place: "UNINASSAU · Aracaju",
           tag: "Higher Education",
@@ -1026,11 +1070,11 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       ],
     },
     craftSection: {
-      eyebrow: "04 · Technical Workshop & Infrastructure",
+      eyebrow: "Technical Workshop & Infrastructure",
       titleStart: "The tools I rely on",
       titleItalic: "day in, day out.",
       subtitle:
-        "Instead of arbitrary skill percentages, here is how each technology fits into my systems — click any item to highlight the projects built with it.",
+        "Here is how each technology fits into my systems — click any item to highlight the projects built with it.",
       interactiveHint: "Tip: click any technology card to highlight the projects where it runs",
       groups: [
         {
@@ -1173,7 +1217,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
       ],
     },
     contactSection: {
-      eyebrow: "05 · Let's Talk",
+      eyebrow: "Let's Talk",
       titleStart: "Have an engineering role, project, or",
       titleItalic: "research idea in mind?",
       subtitle:
@@ -1194,17 +1238,17 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
     footer: {
       signature: "Designed and engineered by Abraão Paixão.",
       location: "Crafted in Aracaju, Brazil · Hosted at abraao-dev.tech",
-      colophon: "Set in Instrument Serif, Geist Sans & Geist Mono on #FAF7F2 warm paper.",
+      colophon: "Instrument Serif, Geist Sans & Geist Mono · Dark Cinema & Editorial Light.",
     },
     projects: [
       {
         id: "01",
         slug: "caronaju",
         title: "CaronaJu",
-        tagline: "Peer-to-peer sustainable university rides · Published paper at CLIHC 2026 (SBC)",
+        tagline: "Peer-to-peer sustainable university rides · Accepted paper at CLIHC-SDC 2026 (SBC)",
         category: "research",
         tone: "cobalt",
-        badge: "Published Research · SBC",
+        badge: "Accepted Paper · SBC",
         year: "2026",
         featuredSpan: "col-7",
         humanStory:
@@ -1212,7 +1256,15 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
         engineeringSolution:
           "I built a cross-platform P2P mobile app and REST API with academic affiliation verification, schedule-and-campus route matching, and mutual peer reputation.",
         impactResult:
-          "Evolved into a peer-reviewed scientific study presented at CLIHC 2026 and officially published by the Brazilian Computer Society (SBC).",
+          "Evolved into a peer-reviewed study accepted in the CLIHC 2026 Student Design Competition (SDC), with camera-ready and presentation submitted for the SOL SBC extended proceedings.",
+        adr: {
+          decision:
+            "Require university affiliation verification during onboarding and match rides by campus and class schedule.",
+          alternative:
+            "Allow open sign-ups with any personal e-mail or rely on manual group-chat coordination.",
+          tradeoff:
+            "Adds upfront onboarding friction and limits adoption to verified students, in exchange for stronger mutual trust among riders.",
+        },
         architectureSteps: [
           "Flutter Mobile App",
           "Academic Verification",
@@ -1221,14 +1273,13 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           "SBC Empirical Study",
         ],
         highlights: [
-          { label: "Publication", value: "CLIHC 2026 / SBC" },
+          { label: "Recognition", value: "CLIHC-SDC 2026" },
           { label: "Model", value: "Verified P2P" },
           { label: "Origin", value: "Aracaju, Brazil" },
         ],
-        stack: ["Flutter & Dart", "Node.js & Express", "PostgreSQL & MySQL", "TypeScript & React"],
+        stack: ["Flutter", "Node.js", "MySQL", "TypeScript"],
         links: {
-          paper: "https://sol.sbc.org.br/",
-          repo: "https://github.com/Abraao-SPX",
+          paper: "https://sol.sbc.org.br/index.php/clihc_estendido/issue/archive",
         },
         diagramType: "p2p-mesh",
       },
@@ -1248,6 +1299,14 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           "I implemented CQRS in Java & Spring Boot: writes stream into a 6-partition Apache Kafka topic, are processed idempotently into PostgreSQL, and project balances into Redis.",
         impactResult:
           "Write spikes are smoothly absorbed across partitions while balance queries return in sub-millisecond time straight from Redis memory.",
+        adr: {
+          decision:
+            "Decouple writes and reads with CQRS, a 6-partition Apache Kafka topic, PostgreSQL as the transactional ledger, and Redis read projections.",
+          alternative:
+            "Handle balance updates and reads synchronously against the same relational table.",
+          tradeoff:
+            "Introduces eventual consistency on the read model plus idempotent consumer and broker operations, in exchange for decoupled, horizontally scalable throughput.",
+        },
         architectureSteps: [
           "Spring Command API",
           "Kafka (6 Partitions)",
@@ -1260,7 +1319,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           { label: "Parallelism", value: "6 Kafka Partitions" },
           { label: "Reads", value: "Sub-ms via Redis" },
         ],
-        stack: ["Java & Spring Boot", "Apache Kafka", "Redis", "PostgreSQL & MySQL", "Cloudflare & Docker"],
+        stack: ["Java", "Spring Boot", "Apache Kafka", "Redis", "PostgreSQL", "Docker"],
         links: {
           repo: "https://github.com/Abraao-SPX/Transaction-Event-Processor",
         },
@@ -1281,7 +1340,15 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
         engineeringSolution:
           "I created a TypeScript & React web app backed by Spring Boot (with Bucket4j rate limiting and AI synthesis) that compiles notes directly into a custom editorial HTML/CSS system.",
         impactResult:
-          "Live in production at `printweb.me`, turning messy notes into crisp, print-ready study guides in seconds.",
+          "Live in production at printweb.me, turning messy notes into crisp, print-ready study guides in seconds.",
+        adr: {
+          decision:
+            "Compile notes into a constrained set of editorial HTML/CSS components in the browser, guarded by Bucket4j rate limiting in Spring Boot.",
+          alternative:
+            "Allow unconstrained AI-generated HTML/CSS or render every PDF server-side via headless Chromium.",
+          tradeoff:
+            "Limits arbitrary layout freedom to the supported editorial blocks, yet keeps print pagination predictable, prevents API abuse, and cuts server cost.",
+        },
         architectureSteps: [
           "Raw Study Notes",
           "Spring Boot + Bucket4j",
@@ -1294,13 +1361,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           { label: "Protection", value: "Bucket4j Rate-Limit" },
           { label: "Output", value: "Editorial PDF" },
         ],
-        stack: [
-          "TypeScript & React",
-          "Java & Spring Boot",
-          "Spring AI & LLMs",
-          "PostgreSQL & MySQL",
-          "Cloudflare & Docker",
-        ],
+        stack: ["TypeScript", "React", "Java", "Spring Boot", "Spring AI", "PostgreSQL", "Docker"],
         links: {
           demo: "https://printweb.me",
           repo: "https://github.com/Abraao-SPX/PrintWeb",
@@ -1323,6 +1384,14 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           "I engineered an open-source Spring Boot & PostgreSQL platform to track longitudinal education plans and assist teachers with structured, accessible activity adaptation.",
         impactResult:
           "Organized, auditable student progress records and faster creation of inclusive learning materials so educators can focus on students.",
+        adr: {
+          decision:
+            "Store Individualized Education Plans (IEP/PEI) as structured longitudinal history in PostgreSQL and keep AI strictly in an assistive adaptation role.",
+          alternative:
+            "Store unstructured PDF attachments or delegate pedagogical drafting wholly to unguided generation.",
+          tradeoff:
+            "Requires more upfront form structure for educators, but guarantees auditability, human review, and reusable student history.",
+        },
         architectureSteps: [
           "Student Profile (IEP)",
           "Spring Domain API",
@@ -1335,16 +1404,8 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           { label: "Mission", value: "Inclusive Classrooms" },
           { label: "Core", value: "Spring + PostgreSQL" },
         ],
-        stack: [
-          "Java & Spring Boot",
-          "Spring AI & LLMs",
-          "PostgreSQL & MySQL",
-          "TypeScript & React",
-          "Cloudflare & Docker",
-        ],
-        links: {
-          repo: "https://github.com/Abraao-SPX",
-        },
+        stack: ["Java", "Spring Boot", "Spring AI", "PostgreSQL", "React", "Docker"],
+        links: {},
         diagramType: "inclusive-engine",
       },
       {
@@ -1363,6 +1424,14 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           "I built a Python/FastAPI service running pure ONNX models (YuNet, MiniFASNetV2 liveness, and 128D SFace) on an OCI ARM64 VPS shielded by Cloudflare WAF and Tunnels.",
         impactResult:
           "Lean 864 MB Docker image (no TensorFlow bloat), reliable screen-spoof blocking, and strict privacy compliance with zero raw face retention.",
+        adr: {
+          decision:
+            "Run the facial pipeline (YuNet, MiniFASNetV2, and 128D SFace) with ONNX Runtime on OCI ARM64 CPUs with zero raw image persistence.",
+          alternative:
+            "Ship heavy TensorFlow/PyTorch containers or outsource verification to a per-request proprietary biometric API.",
+          tradeoff:
+            "Requires managing container tuning and Cloudflare edge rules directly, but avoids GPU costs, keeps the image at 864 MB, and strengthens LGPD privacy compliance.",
+        },
         architectureSteps: [
           "Cloudflare Edge WAF",
           "FastAPI on OCI ARM64",
@@ -1375,7 +1444,7 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           { label: "Container", value: "Lean 864 MB" },
           { label: "Privacy", value: "Zero Raw Photos" },
         ],
-        stack: ["Python (FastAPI & ONNX)", "Oracle Cloud (OCI ARM64)", "Cloudflare & Docker"],
+        stack: ["Python", "FastAPI", "ONNX", "OCI ARM64", "Cloudflare", "Docker"],
         links: {
           repo: "https://github.com/Abraao-SPX/Reconhecimeto_Facil",
         },
@@ -1397,6 +1466,14 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
           "I built the full stack: a distraction-free Flutter mobile client paired with a Node.js, Express, and MySQL REST API secured with rotating JWTs and bcrypt.",
         impactResult:
           "Delivered a complete MVP with clean client/server separation, fast indexed queries via Sequelize migrations, and a genuinely calm mobile UX.",
+        adr: {
+          decision:
+            "Keep the Flutter client and Node.js/Express API in separate repositories backed by a MySQL schema managed with versioned Sequelize migrations.",
+          alternative:
+            "Build a tightly coupled monolith or adopt a schemaless BaaS without explicit relational migrations.",
+          tradeoff:
+            "Requires coordinating API contracts and deploys across two repositories, but gives controlled schema evolution and independent client/back-end iteration.",
+        },
         architectureSteps: [
           "Calm Flutter App",
           "Rotating JWT Guard",
@@ -1406,10 +1483,10 @@ export const portfolioContent: Record<Locale, PortfolioDictionary> = {
         ],
         highlights: [
           { label: "Experience", value: "Low-Noise UX" },
-          { label: "Security", value: "JWT + Bcrypt 10r" },
+          { label: "Migrations", value: "Versioned" },
           { label: "Structure", value: "Decoupled Client/API" },
         ],
-        stack: ["Flutter & Dart", "Node.js & Express", "PostgreSQL & MySQL", "Cloudflare & Docker"],
+        stack: ["Flutter", "Node.js", "Express", "MySQL", "Docker"],
         links: {
           repo: "https://github.com/Abraao-SPX/NeuroFlow",
           secondaryRepo: {
